@@ -296,10 +296,42 @@ END;
 $$;
 
 -- =========================================================
--- 4. Aggregation View & Reporting Query
+-- 4. Complex Query & Reporting Views
 -- =========================================================
 
--- View: Revenue, units sold, average price, and highest price by product category
+-- View 1: Full Order Details (4-Table Join — Order Queue & Customer History)
+CREATE OR REPLACE VIEW vw_full_order_details AS
+SELECT
+    o.order_id,
+    c.customer_name,
+    c.customer_phone,
+    p.product_name,
+    o.total,
+    o.order_date,
+    o.order_status,
+    pay.payment_method,
+    pay.payment_status
+FROM CustomerOrder o
+JOIN Customer c     ON o.customer_id = c.customer_id
+JOIN Product p      ON o.product_id  = p.product_id
+LEFT JOIN Payment pay ON o.order_id  = pay.order_id
+ORDER BY o.order_id DESC;
+
+-- View 2: Customer Spending & Order Summary (Admin Reports)
+CREATE OR REPLACE VIEW vw_customer_spending_summary AS
+SELECT
+    TRIM(c.customer_id) AS id,
+    c.customer_name     AS name,
+    c.customer_phone    AS phone,
+    c.customer_email    AS email,
+    COUNT(o.order_id)   AS order_count,
+    COALESCE(SUM(o.total) FILTER (WHERE LOWER(o.order_status) <> 'cancelled'), 0) AS total_spent
+FROM Customer c
+LEFT JOIN CustomerOrder o ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.customer_name, c.customer_phone, c.customer_email
+ORDER BY total_spent DESC;
+
+-- View 3: Aggregation — Revenue, units sold, average price, and highest price by product category
 CREATE OR REPLACE VIEW vw_category_sales_summary AS
 SELECT
     p.product_type,
