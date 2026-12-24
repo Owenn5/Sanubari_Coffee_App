@@ -296,7 +296,7 @@ END;
 $$;
 
 -- =========================================================
--- 4. Complex Query & Reporting Views
+-- 4. Reporting Views & Complex Queries
 -- =========================================================
 
 -- View 1: Full Order Details (4-Table Join — Order Queue & Customer History)
@@ -331,7 +331,7 @@ LEFT JOIN CustomerOrder o ON c.customer_id = o.customer_id
 GROUP BY c.customer_id, c.customer_name, c.customer_phone, c.customer_email
 ORDER BY total_spent DESC;
 
--- View 3: Aggregation — Revenue, units sold, average price, and highest price by product category
+-- View 3: Revenue, Units Sold, Average Price & Highest Price by Product Category (Aggregation)
 CREATE OR REPLACE VIEW vw_category_sales_summary AS
 SELECT
     p.product_type,
