@@ -296,7 +296,28 @@ END;
 $$;
 
 -- =========================================================
--- 4. App User Permissions
+-- 4. Aggregation View & Reporting Query
+-- =========================================================
+
+-- View: Revenue, units sold, average price, and highest price by product category
+CREATE OR REPLACE VIEW vw_category_sales_summary AS
+SELECT
+    p.product_type,
+    COUNT(DISTINCT o.order_id)        AS total_orders,
+    SUM(oi.quantity)                  AS total_units_sold,
+    SUM(oi.quantity * oi.unit_price)  AS total_revenue,
+    ROUND(AVG(oi.unit_price), 0)      AS avg_unit_price,
+    MAX(oi.unit_price)                AS highest_item_price
+FROM Product p
+JOIN OrderItem oi     ON p.product_id = oi.product_id
+JOIN CustomerOrder o  ON o.order_id   = oi.order_id
+WHERE LOWER(o.order_status) <> 'cancelled'
+GROUP BY p.product_type
+HAVING SUM(oi.quantity) >= 1
+ORDER BY total_revenue DESC;
+
+-- =========================================================
+-- 5. App User Permissions
 -- =========================================================
 DO $$
 BEGIN
